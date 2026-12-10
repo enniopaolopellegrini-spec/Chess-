@@ -383,10 +383,12 @@ function handleSquareClick(r,c) {
 
 function render() {
   boardElement.innerHTML = "";
-  for (let r=0;r<8;r++) {
-    for (let c=0;c<8;c++) {
+  const blackPerspective = online.roomRef && online.color === "b";
+  for (let viewR=0;viewR<8;viewR++) {
+    for (let viewC=0;viewC<8;viewC++) {
+      const { r, c } = displayCoordinatesToBoard(viewR, viewC);
       const square = document.createElement("button");
-      square.className = `square ${(r+c)%2 ? "dark":"light"}`;
+      square.className = `square ${(viewR+viewC)%2 ? "dark":"light"}`;
       square.setAttribute("role","gridcell");
       square.setAttribute("aria-label", `${files[c]}${8-r}`);
       if (selected && selected.r === r && selected.c === c) square.classList.add("selected");
@@ -394,15 +396,15 @@ function render() {
       if (move) square.classList.add(move.capture ? "capture":"valid");
       if (lastMove && ((lastMove.fromR===r&&lastMove.fromC===c)||(lastMove.toR===r&&lastMove.toC===c))) square.classList.add("last");
 
-      if (c===0) {
+      if (viewC === (blackPerspective ? 7 : 0)) {
         const rank = document.createElement("span");
-        rank.className = "coord rank";
+        rank.className = `coord rank${blackPerspective ? " flipped" : ""}`;
         rank.textContent = 8-r;
         square.appendChild(rank);
       }
-      if (r===7) {
+      if (viewR === (blackPerspective ? 0 : 7)) {
         const file = document.createElement("span");
-        file.className = "coord";
+        file.className = `coord file${blackPerspective ? " flipped" : ""}`;
         file.textContent = files[c];
         square.appendChild(file);
       }
@@ -428,11 +430,21 @@ function render() {
   renderMoves();
 }
 
+function displayCoordinatesToBoard(viewR, viewC) {
+  return online.roomRef && online.color === "b"
+    ? { r: 7-viewR, c: 7-viewC }
+    : { r: viewR, c: viewC };
+}
+
+function displayIndexToBoardCoordinates(index) {
+  return displayCoordinatesToBoard(Math.floor(index / 8), index % 8);
+}
+
 boardElement.addEventListener("pointerdown", event => {
   const square = event.target.closest(".square");
   if (!square || gameOver || pendingPromotion || !canAct()) return;
   const index = Array.prototype.indexOf.call(boardElement.children, square);
-  const r = Math.floor(index / 8), c = index % 8;
+  const { r, c } = displayIndexToBoardCoordinates(index);
   const piece = board[r][c];
   if (colorOf(piece) !== turn) return;
 
@@ -469,15 +481,16 @@ document.addEventListener("pointerup", event => {
     ? Array.prototype.indexOf.call(boardElement.children, target)
     : -1;
   const move = index >= 0
-    ? validMoves.find(candidate => candidate.r === Math.floor(index / 8) && candidate.c === index % 8)
+    ? displayIndexToBoardCoordinates(index)
     : null;
+  const legalMove = move && validMoves.find(candidate => candidate.r === move.r && candidate.c === move.c);
   clearDrag();
 
   if (state.moved) {
     suppressClick = true;
     setTimeout(() => { suppressClick = false; }, 0);
-    if (move && canAct() && !gameOver) {
-      executeMove(state.fromR, state.fromC, move);
+    if (legalMove && canAct() && !gameOver) {
+      executeMove(state.fromR, state.fromC, legalMove);
     } else {
       selected = null;
       validMoves = [];

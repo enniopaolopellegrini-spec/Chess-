@@ -168,6 +168,8 @@ button { font: inherit; }
 .square.dark .coord { color: #eee6d2; }
 .square.light .coord { color: #7e9878; }
 .coord.rank { left: auto; right: 5px; bottom: auto; top: 3px; }
+.coord.rank.flipped { left: 5px; right: auto; bottom: 3px; top: auto; }
+.coord.file.flipped { left: auto; right: 5px; bottom: auto; top: 3px; }
 
 .side-panel {
   width: 320px;
