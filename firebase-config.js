@@ -1,6 +1,6 @@
 
 
-export const firebaseConfig = {
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCIj1WhgRcQOJzXf_4qdKpNDF6AwqcRW9Y",
   authDomain: "chess-3f2af.firebaseapp.com",
   databaseURL: "https://chess-3f2af-default-rtdb.europe-west1.firebasedatabase.app",
