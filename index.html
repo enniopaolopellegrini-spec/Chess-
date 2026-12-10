@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="game-panel">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Chess match</p>
+          <h1>Chess</h1>
+        </div>
+        <button id="new-game" class="icon-button" title="New game" aria-label="New game">
+          <span>↻</span>
+        </button>
+      </header>
+
+      <div class="player player-top">
+        <div class="avatar black-avatar">B</div>
+        <div>
+          <strong>Black</strong>
+          <span id="black-status">Waiting</span>
+        </div>
+        <span id="top-clock" class="captured" aria-label="Captured pieces"></span>
+      </div>
+
+      <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+
+      <div class="player player-bottom">
+        <div class="avatar white-avatar">W</div>
+        <div>
+          <strong>White</strong>
+          <span id="white-status">Your turn</span>
+        </div>
+        <span id="bottom-clock" class="captured" aria-label="Captured pieces"></span>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="side-heading">
+        <div>
+          <p class="eyebrow">Game</p>
+          <h2 id="turn-label">White to move</h2>
+        </div>
+      </div>
+
+      <div class="turn-card">
+        <span id="turn-dot" class="turn-dot white"></span>
+        <div>
+          <strong id="turn-name">White</strong>
+          <small id="game-status">Game in progress</small>
+        </div>
+      </div>
+
+      <section class="online-panel" aria-label="Online game">
+        <div class="online-heading">
+          <strong>Online game</strong>
+          <span id="connection-status">Local</span>
+        </div>
+        <div class="online-actions">
+          <button id="create-game" type="button">Create game</button>
+          <input id="join-code" type="text" maxlength="6" placeholder="Room code" aria-label="Room code" autocomplete="off">
+          <button id="join-game" type="button">Join</button>
+        </div>
+        <div id="room-info" class="room-info" hidden>
+          <span>Room <strong id="room-code"></strong></span>
+          <button id="copy-invite" type="button">Copy invite</button>
+        </div>
+        <p id="online-message" aria-live="polite">Create a room or join with a code to play remotely.</p>
+      </section>
+
+      <div class="section-label">
+        <span>Moves</span>
+        <button id="undo" class="text-button" type="button">Undo</button>
+      </div>
+      <div id="move-list" class="move-list">
+        <p class="empty-moves">No moves yet</p>
+      </div>
+
+      <button id="resign" class="resign-button" type="button">Resign</button>
+    </aside>
+  </main>
+
+  <div id="promotion" class="modal" hidden>
+    <div class="modal-card">
+      <h2>Promote pawn</h2>
+      <div id="promotion-options" class="promotion-options"></div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="chess.js"></script>
+</body>
+</html>
