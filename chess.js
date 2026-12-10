@@ -555,7 +555,10 @@ function leaveOnlineRoom() {
 
 function serializedGameState(revision = online.revision) {
   return {
-    board: board.map(row => row.map(piece => piece || "-").join("")),
+    board: board.map(row => row.map(piece => {
+      if (!piece) return "-";
+      return colorOf(piece) === "w" ? piece[1] : piece[1].toLowerCase();
+    }).join("")),
     turn,
     history: moveHistory.map(move => move.notation || ""),
     lastMove: lastMove || false,
@@ -569,11 +572,13 @@ function serializedGameState(revision = online.revision) {
 
 function restoreOnlineGame(state) {
   if (!state || !Array.isArray(state.board) || state.board.length !== 8 ||
-      state.board.some(row => typeof row !== "string" || row.length !== 8) ||
+      state.board.some(row => typeof row !== "string" || !/^[KQRBNPkqrbnp-]{8}$/.test(row)) ||
       (state.turn !== "w" && state.turn !== "b")) {
     throw new Error("The room contains invalid game data.");
   }
-  board = state.board.map(row => Array.from(row, piece => piece === "-" ? null : piece));
+  board = state.board.map(row => Array.from(row, piece =>
+    piece === "-" ? null : `${piece === piece.toUpperCase() ? "w" : "b"}${piece.toUpperCase()}`
+  ));
   turn = state.turn;
   moveHistory = Array.isArray(state.history)
     ? state.history.map(notation => ({ notation: String(notation || "") }))
@@ -636,19 +641,31 @@ function makeRoomCode() {
   return Array.from(values, value => alphabet[value % alphabet.length]).join("");
 }
 
+function randomPlayerColor() {
+  const value = new Uint8Array(1);
+  if (!window.crypto || !window.crypto.getRandomValues) {
+    throw new Error("Secure random color assignment is unavailable in this browser.");
+  }
+  window.crypto.getRandomValues(value);
+  return value[0] % 2 === 0 ? "w" : "b";
+}
+
 async function createOnlineGame() {
   try {
     await ensureOnlineUser();
     leaveOnlineRoom();
     newGame();
+    const creatorColor = randomPlayerColor();
     let createdRoom = null;
     for (let attempt = 0; attempt < 5; attempt++) {
       const code = makeRoomCode();
       const ref = firebase.database().ref(`games/${code}`);
       const result = await ref.transaction(current => {
         if (current !== null) return;
+        const players = { white: null, black: null };
+        players[creatorColor === "w" ? "white" : "black"] = online.user.uid;
         return {
-          players: { white: online.user.uid, black: null },
+          players,
           state: serializedGameState(0)
         };
       });
@@ -672,16 +689,22 @@ async function joinOnlineGame(rawCode) {
       throw new Error("Enter a valid six-character room code.");
     }
     const ref = firebase.database().ref(`games/${code}`);
-    const result = await ref.transaction(room => {
-      if (!room) return;
-      room.players = room.players || { white: null, black: null };
-      if (room.players.white === online.user.uid || room.players.black === online.user.uid) return room;
-      if (!room.players.white) room.players.white = online.user.uid;
-      else if (!room.players.black) room.players.black = online.user.uid;
-      else return;
-      return room;
-    });
-    if (!result.committed) throw new Error("Room not found or both player seats are taken.");
+    const existingRoom = (await ref.once("value")).val();
+    if (!existingRoom) throw new Error("Room not found or both player seats are taken.");
+    const players = existingRoom.players || {};
+    const playerUid = online.user.uid;
+    const currentSeat = players.white === playerUid ? "white"
+      : players.black === playerUid ? "black" : null;
+    if (!currentSeat) {
+      const seat = !players.white ? "white" : !players.black ? "black" : null;
+      if (!seat) throw new Error("Room not found or both player seats are taken.");
+      const result = await ref.child(`players/${seat}`).transaction(current => {
+        if (current === playerUid) return current;
+        if (current !== null) return;
+        return playerUid;
+      });
+      if (!result.committed) throw new Error("Room not found or both player seats are taken.");
+    }
     await enterOnlineRoom(code, ref);
   } catch (error) {
     setOnlineMessage(`Could not join game: ${error.message}`, true);
