@@ -125,27 +125,14 @@ button { font: inherit; }
   border-radius: 50%;
 }
 .piece {
+  display: block;
   width: 84%;
   height: 84%;
   z-index: 1;
-  overflow: visible;
   pointer-events: none;
+  object-fit: contain;
   filter: drop-shadow(0 2px 1px rgba(30, 34, 29, .28));
 }
-.piece path, .piece circle {
-  fill: #f7f5eb;
-  stroke: #555b53;
-  stroke-width: 2.5;
-  stroke-linejoin: round;
-}
-.piece.white path, .piece.white circle { fill: #f7f5eb; stroke: #62685f; }
-.piece.black path, .piece.black circle { fill: #303b40; stroke: #182126; }
-.piece .cutout { fill: #bbc6bd; stroke: none; }
-.piece.black .cutout { fill: #526168; }
-.piece .detail { fill: #202a30; stroke: none; }
-.piece.white .detail { fill: #303a39; }
-.piece .slash { fill: none; stroke: #73796e; stroke-width: 3; }
-.piece.black .slash { stroke: #9da69f; }
 .board.is-dragging .square.selected .piece { opacity: .14; }
 .drag-ghost {
   position: fixed;

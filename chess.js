@@ -83,15 +83,8 @@ function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 function pieceArtwork(piece, extraClass = "") {
   const color = colorOf(piece) === "w" ? "white" : "black";
   const type = typeOf(piece);
-  const art = {
-    p: '<circle cx="50" cy="27" r="13"/><path d="M39 44h22l5 23H34z"/><path d="M30 70h40l7 12H23z"/><path d="M19 84h62v7H19z"/>',
-    r: '<path d="M25 18h13v13h10V18h13v13h10V18h10v22H20V18z"/><path d="M26 43h48l-5 29H31z"/><path d="M25 74h50l7 9H18z"/><path d="M16 85h68v7H16z"/>',
-    n: '<path d="M24 81c0-12 5-23 13-31l-6-12 4-17 10 11 8-13 13 3 6 14-7 12c12 7 17 18 17 33H24z"/><path d="M34 77c5-14 17-22 34-24l8 24H34z" class="cutout"/><circle cx="61" cy="35" r="2.7" class="detail"/><path d="M32 84h54v7H32z"/>',
-    b: '<path d="M50 14c13 10 19 18 13 29l-4 5c12 9 17 19 17 28H24c0-9 5-19 17-28l-4-5c-6-11 0-19 13-29z"/><path d="M38 43l24-17" class="slash"/><path d="M28 78h44l8 8H20z"/><path d="M17 87h66v6H17z"/>',
-    q: '<path d="M21 25a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm22-12a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm24 0a5 5 0 1 1-10 0 5 5 0 0 1 10 0zm22 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z"/><path d="M17 30l15 18 15-27 6 27 15-18 5 42H23z"/><path d="M25 75h50l7 10H18z"/><path d="M16 87h68v6H16z"/>',
-    k: '<path d="M45 10h10v12h12v9H55v10h-10V31H33v-9h12z"/><path d="M28 45c0-9 9-14 22-14s22 5 22 14l-6 7 9 22H25l9-22z"/><path d="M25 77h50l8 9H17z"/><path d="M15 87h70v6H15z"/>'
-  }[type];
-  return `<svg class="piece ${color} ${extraClass}" viewBox="0 0 100 100" aria-hidden="true">${art}</svg>`;
+  const colorCode = color === "white" ? "l" : "d";
+  return `<img class="piece ${color} ${extraClass}" src="assets/cburnett/Chess_${type}${colorCode}t45.svg" alt="" aria-hidden="true" draggable="false">`;
 }
 
 function showDragGhost(piece, x, y) {
